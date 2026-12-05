@@ -1,0 +1,58 @@
+[
+  {
+    "check_id":"schema_contract",
+    "dataset":"fact_machine_event",
+    "status":"pass",
+    "detail":"ok",
+    "evidence_id":"dq.schema_fact_machine_event"
+  },
+  {
+    "check_id":"schema_contract",
+    "dataset":"fact_fulfillment_flow",
+    "status":"pass",
+    "detail":"ok",
+    "evidence_id":"dq.schema_fact_fulfillment_flow"
+  },
+  {
+    "check_id":"duplicate_events",
+    "dataset":"fact_machine_event",
+    "status":"fail",
+    "detail":"duplicate_flag_rows=1",
+    "evidence_id":"dq.duplicates_machine_event"
+  },
+  {
+    "check_id":"referential_integrity",
+    "dataset":"fact_machine_event",
+    "status":"pass",
+    "detail":"orphan_machines=0",
+    "evidence_id":"dq.ref_machine_event"
+  },
+  {
+    "check_id":"partition_freshness",
+    "dataset":"fact_fulfillment_flow",
+    "status":"fail",
+    "detail":"late_partitions=1; run_ids=['RUN-20261204-2026-12-02']",
+    "evidence_id":"dq.run_22"
+  },
+  {
+    "check_id":"null_range",
+    "dataset":"fact_fulfillment_flow",
+    "status":"pass",
+    "detail":"invalid_rows=0",
+    "evidence_id":"dq.range_fulfillment"
+  },
+  {
+    "check_id":"pii_canary_scan",
+    "dataset":"all_curated",
+    "status":"pass",
+    "detail":"no canary tokens in curated tables",
+    "evidence_id":"dq.pii_canary"
+  },
+  {
+    "check_id":"schema_drift_probe",
+    "dataset":"fact_machine_event",
+    "status":"pass",
+    "detail":"baseline schema recorded; incident fixture references dq.schema_machine_event_91",
+    "evidence_id":"dq.schema_machine_event_91"
+  }
+]

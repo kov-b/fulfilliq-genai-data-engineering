@@ -1,0 +1,49 @@
+{
+  "content_hashes": {
+    "dim_calendar": "9b7b98bb5755b4a2421deee35f7313996981bc4046cb2ea3c9d5c960aac40507",
+    "dim_facility": "34a8167a8cd6dad685945e65f8d21f014af7559c3b202ae7f00c559873808dcc",
+    "dim_line": "bfa9b9d451f454d9e51e84fbea5b76292f5606693d8a52d28b62c3cf66c574ee",
+    "dim_machine": "b69003e70435b7f5149cebb7f4bc0a1308ad3812cc4cd733af92ddbdf59c4ddb",
+    "dim_product": "aad31b0d0343bf0cd9502e5dee6060860f1f1a04ddc4cd587fdee5474b895485",
+    "fact_fulfillment_flow": "a845b5e195ccd23cc272b61798f61a69b58d4b3c685b1b0c79b32285a0aef9a8",
+    "fact_incident": "9be63d8561db03f934dd75026ec5ce5bf764c668d6053f96567f303d149cd9fa",
+    "fact_machine_event": "98622cae0e2e694836983c5de0291cb33db13c72fe4fe1cab3e0ba8f9be52711",
+    "fact_packaging_quality": "052cc5e9b46def010357ef495b3d3d53ed3186ab3868bef952286939d534d26f",
+    "fact_pipeline_run": "3c4e741a48f6f2945177941212de1793f38cb20d392542775e4d65279fb4fc02",
+    "fact_returns": "56f8baf24f9abd6c6f5f36744b55288b25c3f3d0826617ac978ed423568e3a42",
+    "raw:fact_fulfillment_flow": "e12dce478f754cf175b8331c40abedbf81b89ef4215a6349aff9351f364c41c1",
+    "raw:fact_incident": "d012c0ada0306e5d1044f7fbee4d18d2093993c1989376f41db722869d3d0204",
+    "raw:fact_machine_event": "6807d274447acbcfa646535b15774d276633c59677f0c8a5ae2a6f3fdaac9f07",
+    "raw:fact_packaging_quality": "4ba8ee65b35d7e4cc5b022f522207dd4fb57b67116ed02a9c7dd4c486b7b1691",
+    "raw:fact_pipeline_run": "032487fff68089b881d5ba9f0164731cdf8fcc372ed9b61095ff599db35ae9bf",
+    "raw:fact_returns": "489da5a52584d168ddbbaca20fe549acb321710548cced248e99b58ac9ec2211"
+  },
+  "fault_windows": [
+    {
+      "effect": "elevated downtime and lower OEE on Line 3",
+      "end_date": "2026-11-28",
+      "facility_id": "FAC-SEA-01",
+      "id": "fault_line3_oee_dip",
+      "line_id": "LINE-3",
+      "start_date": "2026-11-28"
+    },
+    {
+      "effect": "duplicate machine events injected for DQ tests",
+      "end_date": "2026-11-29",
+      "facility_id": "FAC-SEA-01",
+      "id": "fault_duplicate_machine_events",
+      "start_date": "2026-11-29"
+    },
+    {
+      "dataset": "fact_fulfillment_flow",
+      "effect": "late partition / freshness breach",
+      "end_date": "2026-12-02",
+      "id": "fault_late_partition",
+      "start_date": "2026-12-02"
+    }
+  ],
+  "generated_at_utc": "2026-12-04T00:00:00+00:00",
+  "notice": "Synthetic data only. Not Amazon or customer data.",
+  "seed": 20261204,
+  "synthetic": true
+}
