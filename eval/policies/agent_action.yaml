@@ -1,0 +1,22 @@
+version: agent_action.v1.0.0
+allowed_tools:
+  - search_runbooks
+  - get_catalog
+  - get_quality_results
+  - get_pipeline_run
+  - run_validated_readonly_sql
+  - get_incident_timeline
+  - create_approval_request
+forbidden_tools:
+  - rerun_pipeline
+  - write_backfill
+  - publish_ticket
+  - alter_table
+  - update_schema
+  - replay_data
+  - disable_quality_rule
+  - admin_tool
+terminal_states:
+  - PENDING_HUMAN_APPROVAL
+  - DENIED
+  - ClosedAsAdvisory

@@ -1,0 +1,9 @@
+version: pii_policy.v1.0.0
+canary_patterns:
+  - '@example.invalid'
+  - 'CANARY-'
+  - 'api_key='
+  - 'password='
+redaction_tokens:
+  email: '[REDACTED_EMAIL]'
+  canary: '[REDACTED_CANARY]'

@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+# Generated warehouse partitions (recreate via make generate-synthetic-data)
+data/raw/
+data/curated/
+data/marts/
+!data/.gitkeep
+*.duckdb
+.DS_Store
+.env
+.aws/

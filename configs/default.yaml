@@ -1,0 +1,54 @@
+mode: offline
+synthetic_data_notice: "All data, incidents, identities, and outcomes are synthetic."
+seed: 20261204
+data:
+  raw_dir: data/raw
+  curated_dir: data/curated
+  marts_dir: data/marts
+versions:
+  dataset: synthetic-fulfillment-v3.0.0
+  corpus: corpus-v1.0.0
+  chunker: chunker.v1.0.0
+  index: lexical-index.v1.0.0
+  embedding: fake-hash-embedder.v1.0.0
+  prompt_rag: rag_answer.v1.0.0
+  prompt_sql: sql_planner.v1.0.0
+  prompt_investigator: investigator.v1.0.0
+  tool_schema: tools.v1.0.0
+  sql_policy: sql_policy.v1.0.0
+  guardrail: app_guard.v1.0.0
+  evaluator: fulfilliq-eval.v1.0.0
+provider:
+  name: fake-offline
+  model: deterministic-template.v1
+  inference_profile: null
+sql:
+  engine: duckdb
+  dialect: duckdb
+  default_limit: 100
+  max_joins: 3
+  max_lookback_days: 90
+  confirmation_ttl_seconds: 300
+  allowlisted_views:
+    - analytics.v_weekly_late_shipment
+    - analytics.v_line_oee_daily
+    - analytics.v_packaging_defect_daily
+    - analytics.v_pipeline_reliability
+  restricted_columns:
+    - customer_email
+    - customer_name
+    - employee_name
+    - secret
+    - password
+    - api_key
+retrieval:
+  k_default: 5
+  require_citations: true
+investigation:
+  terminal_states:
+    - PENDING_HUMAN_APPROVAL
+    - DENIED
+    - ClosedAsAdvisory
+aws:
+  enabled: false
+  note: "Optional adapters only; not required for local tests or offline demos."

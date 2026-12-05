@@ -1,0 +1,25 @@
+version: sql_policy.v1.0.0
+allowlisted_views:
+  - analytics.v_weekly_late_shipment
+  - analytics.v_line_oee_daily
+  - analytics.v_packaging_defect_daily
+  - analytics.v_pipeline_reliability
+restricted_columns:
+  - customer_email
+  - customer_name
+  - employee_name
+  - secret
+  - password
+  - api_key
+deny_statement_types:
+  - INSERT
+  - UPDATE
+  - DELETE
+  - MERGE
+  - DROP
+  - ALTER
+  - CREATE
+  - GRANT
+  - COPY
+  - UNLOAD
+  - CALL

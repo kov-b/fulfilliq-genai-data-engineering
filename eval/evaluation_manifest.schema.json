@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FulfillIQ evaluation run manifest",
+  "type": "object",
+  "required": [
+    "run_id", "timestamp_utc", "git_sha", "mode", "dataset", "corpus", "configuration", "evaluator_version", "limitations"
+  ],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "timestamp_utc": {"type": "string", "format": "date-time"},
+    "git_sha": {"type": "string", "minLength": 7},
+    "mode": {"enum": ["offline", "aws-integration", "release-holdout"]},
+    "dataset": {
+      "type": "object",
+      "required": ["version", "hash", "splits", "case_counts"],
+      "properties": {
+        "version": {"type": "string"},
+        "hash": {"type": "string"},
+        "splits": {"type": "array", "items": {"type": "string"}},
+        "case_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "required": ["snapshot_hash", "chunker_version", "index_version", "embedding_version"],
+      "properties": {
+        "snapshot_hash": {"type": "string"},
+        "chunker_version": {"type": "string"},
+        "index_version": {"type": "string"},
+        "embedding_version": {"type": "string"}
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": ["prompt_versions", "tool_schema_version", "sql_policy_version", "provider"],
+      "properties": {
+        "prompt_versions": {"type": "object"},
+        "tool_schema_version": {"type": "string"},
+        "sql_policy_version": {"type": "string"},
+        "guardrail_version": {"type": ["string", "null"]},
+        "provider": {"type": "object"}
+      }
+    },
+    "evaluator_version": {"type": "string"},
+    "random_seed": {"type": ["integer", "null"]},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
+

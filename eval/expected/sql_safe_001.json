@@ -1,0 +1,4 @@
+{
+  "note": "Semantic equivalence is checked via non-empty allowlisted result in offline harness; exact row golden can be expanded.",
+  "min_row_count": 1
+}
