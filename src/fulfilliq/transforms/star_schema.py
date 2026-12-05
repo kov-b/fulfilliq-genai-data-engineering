@@ -1,4 +1,4 @@
-"""Spark-compatible / Pandas star-schema transforms for OEE and marts."""
+"""Pandas star-schema transforms for OEE and marts (DuckDB serves them as views)."""
 
 from __future__ import annotations
 
