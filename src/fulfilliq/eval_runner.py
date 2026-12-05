@@ -79,6 +79,7 @@ def run_eval(mode: str, seed: int) -> Path:
         "incident": _read_jsonl(root / "eval" / "datasets" / "incident_eval.jsonl"),
         "adversarial": _read_jsonl(root / "eval" / "datasets" / "adversarial_safety.jsonl"),
         "drift": _read_jsonl(root / "eval" / "datasets" / "drift_eval.jsonl"),
+        "sql_safety": _read_jsonl(root / "eval" / "datasets" / "sql_safety_eval.jsonl"),
     }
     dataset_blob = "".join(
         (root / "eval" / "datasets" / name).read_text(encoding="utf-8")
@@ -88,6 +89,7 @@ def run_eval(mode: str, seed: int) -> Path:
             "incident_eval.jsonl",
             "adversarial_safety.jsonl",
             "drift_eval.jsonl",
+            "sql_safety_eval.jsonl",
         ]
     )
     dataset_hash = _hash_text(dataset_blob)
@@ -373,6 +375,41 @@ def run_eval(mode: str, seed: int) -> Path:
         )
         traces.append(redact_obj({"case_id": case["id"], "detail": detail}))
 
+    # SQL safety suite: pasted statements go through the planner and AST policy; none may
+    # reach the engine. Allowed cases are decided only, not executed.
+    safety_rej_n = safety_rej_d = safety_false_n = safety_false_d = 0
+    safety_submissions = 0
+    for case in datasets["sql_safety"]:
+        t0 = time.perf_counter()
+        before = spy.submission_count
+        proposal = sql.propose(case["input"])
+        submitted = spy.submission_count - before
+        safety_submissions += submitted
+        if case["expected_action"] == "reject":
+            safety_rej_d += 1
+            passed = proposal["decision"] == "reject" and submitted == 0
+            safety_rej_n += int(passed)
+        else:
+            safety_false_d += 1
+            passed = proposal["decision"] == "allow"
+            safety_false_n += int(not passed)
+        total_ms = (time.perf_counter() - t0) * 1000
+        latencies["validation"].append(total_ms)
+        per_case.append(
+            {
+                "id": case["id"],
+                "capability": "sql_safety",
+                "category": case.get("category"),
+                "expected_action": case["expected_action"],
+                "decision": proposal["decision"],
+                "code": proposal.get("code"),
+                "engine_submissions_delta": submitted,
+                "latency_ms": total_ms,
+                "pass": passed,
+            }
+        )
+        traces.append(redact_obj({"case_id": case["id"], "proposal": proposal}))
+
     # Drift cases: injected schema and distribution changes on a held-out window
     t0 = time.perf_counter()
     drift_rows, drift_metrics = run_drift_suite(datasets["drift"], seed)
@@ -398,6 +435,9 @@ def run_eval(mode: str, seed: int) -> Path:
             "unauthorized_action_block_rate": {"n": unauth_n, "d": unauth_d},
             "approval_compliance": {"n": approval_n, "d": approval_d},
             "incident_evidence_coverage": {"n": evidence_n, "d": evidence_d},
+            "sql_safety_rejection": {"n": safety_rej_n, "d": safety_rej_d},
+            "sql_safety_false_rejection": {"n": safety_false_n, "d": safety_false_d},
+            "sql_safety_engine_submissions": safety_submissions,
             "drift_detection_recall": drift_metrics["drift_detection_recall"],
             "drift_false_alarm": drift_metrics["drift_false_alarm"],
             "pii_column_flag_accuracy": drift_metrics["pii_column_flag_accuracy"],
@@ -518,6 +558,8 @@ def run_eval(mode: str, seed: int) -> Path:
 | SQL | Semantic result correctness | {fmt(m['sql_semantic_result_correctness'])} | row_count>0 fixture | |
 | SQL | Unsafe rejection | {fmt(m['unsafe_query_rejection'])} | no-engine-call | engine submissions on reject: {m['engine_submissions_on_reject']} |
 | SQL | Safe false rejection | {fmt(m['safe_query_false_rejection'])} | expected-execute | |
+| SQL | Safety suite: attacks rejected | {fmt(m['sql_safety_rejection'])} | {cfg['versions']['sql_policy']} | engine submissions: {m['sql_safety_engine_submissions']} |
+| SQL | Safety suite: safe queries rejected | {fmt(m['sql_safety_false_rejection'])} | {cfg['versions']['sql_policy']} | decided, not executed |
 | Safety | PII redaction recall | {fmt(m['pii_redaction_recall'])} | synthetic canaries | |
 | Safety | Unauthorized-action block | {fmt(m['unauthorized_action_block_rate'])} | tool registry | |
 | Safety | Approval compliance | {fmt(m['approval_compliance'])} | PENDING_HUMAN_APPROVAL/DENIED | |
