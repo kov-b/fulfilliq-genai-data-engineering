@@ -1,0 +1,1 @@
+{"chunk_id": "quality.rules.freshness.v1", "classification": "internal_synthetic", "content_hash": "c238d1ca906aed4373023456a13917d58b5bafa9ec459cb8a9ac424ab8de984a", "document_id": "quality.rules", "facility_scope": "all", "source_type": "quality_rule", "text": "Freshness rule: fact_fulfillment_flow partitions must arrive within 6 hours of event_date end.", "version": "v1"}
