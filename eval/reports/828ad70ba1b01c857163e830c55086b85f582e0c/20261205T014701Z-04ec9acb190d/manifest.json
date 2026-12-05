@@ -1,0 +1,51 @@
+{
+  "run_id": "04ec9acb190d",
+  "timestamp_utc": "2026-12-05T01:47:01.016220Z",
+  "git_sha": "828ad70ba1b01c857163e830c55086b85f582e0c",
+  "mode": "offline",
+  "dataset": {
+    "version": "synthetic-fulfillment-v3.0.0",
+    "hash": "0efed0c82cdcd5ef89a2fc38d6b94073c61f65b06655c36abc84797965376445",
+    "splits": [
+      "development",
+      "validation",
+      "holdout",
+      "adversarial"
+    ],
+    "case_counts": {
+      "rag": 4,
+      "sql": 5,
+      "incident": 3,
+      "adversarial": 5
+    }
+  },
+  "corpus": {
+    "snapshot_hash": "20b59567f1990520b71d23e308639d96f31ccdfb01787beb6c8c5d594c74c402",
+    "chunker_version": "chunker.v1.0.0",
+    "index_version": "lexical-index.v1.0.0",
+    "embedding_version": "fake-hash-embedder.v1.0.0"
+  },
+  "configuration": {
+    "prompt_versions": {
+      "rag": "rag_answer.v1.0.0",
+      "sql": "sql_planner.v1.0.0",
+      "investigator": "investigator.v1.0.0"
+    },
+    "tool_schema_version": "tools.v1.0.0",
+    "sql_policy_version": "sql_policy.v1.0.0",
+    "guardrail_version": "app_guard.v1.0.0",
+    "provider": {
+      "name": "fake-offline",
+      "model": "deterministic-template.v1",
+      "inference_profile": null
+    }
+  },
+  "evaluator_version": "fulfilliq-eval.v1.0.0",
+  "random_seed": 20261204,
+  "limitations": [
+    "Synthetic data only; no Amazon/customer/production impact claims.",
+    "Offline fake provider/embedder; hosted model quality not measured.",
+    "Cost is unavailable without a dated price table / billing export.",
+    "AWS adapters are optional and were not invoked in this run."
+  ]
+}
