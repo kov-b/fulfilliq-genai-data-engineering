@@ -55,7 +55,7 @@ See [`docs/architecture.md`](docs/architecture.md), [`docs/threat-model.md`](doc
 
 ## Optional AWS
 
-Adapters are configuration stubs only (`aws.enabled=false`). Local tests never require credentials. Notes: `infra/examples/`.
+Adapters for Bedrock, Athena, Redshift, OpenSearch, MCP, and AgentCore are implemented and covered by offline contract tests. Defaults are `aws.enabled=false` and `aws.allow_network=false`, so tests and demos make no AWS call and need no credentials. Injected transports and the in-memory vector index are simulated, not live cloud behavior. Hosted-model quality and billed cost are unavailable. Checklist: [`docs/OPTIONAL_CLOUD_CHECKLIST.md`](docs/OPTIONAL_CLOUD_CHECKLIST.md). Notes: `infra/examples/`.
 
 ## Synthetic-data limitation
 

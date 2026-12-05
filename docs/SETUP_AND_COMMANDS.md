@@ -15,6 +15,7 @@ make demo-offline SCENARIO=malicious_runbook_injection
 make demo-offline SCENARIO=offline_provider_fallback
 make eval-offline
 make report-latest
+make demo-offline SCENARIO=adapter_fail_closed
 ```
 
-No AWS credentials, Docker, paid models, or large local models are required.
+No AWS credentials, Docker, paid models, or large local models are required. `adapter_fail_closed` prints `aws_call` false for the optional adapters. Live cloud behavior stays unavailable. See `docs/OPTIONAL_CLOUD_CHECKLIST.md`.

@@ -445,7 +445,8 @@ def run_eval(mode: str, seed: int) -> Path:
             "Synthetic data only; no Amazon/customer/production impact claims.",
             "Offline fake provider/embedder; hosted model quality not measured.",
             "Cost is unavailable without a dated price table / billing export.",
-            "AWS adapters are optional and were not invoked in this run.",
+            "Optional AWS adapters were not invoked. "
+            "Live cloud behavior, hosted-model quality, and billed cost are unavailable.",
         ],
     }
 

@@ -30,9 +30,12 @@
 | Stale index / missing evidence | Abstention path; corpus version in manifest |
 | Provider failure | Honest offline fallback label; no impersonation of hosted LLM |
 | Log leakage | Redacted audit sink; no raw prompt/PII logging by default |
+| MCP or AgentCore used to reach a shell or a write | Same read-only registry; shell/AWS CLI targets refused; control-plane writes refused |
+| Cloud adapter called without a reviewed config | Fail closed before a client is built; rejected SQL does not call Athena or Redshift |
 
 ## Residual risks
 
 - Fake offline provider quality is not hosted-model quality.
-- AST policy depends on sqlglot dialect coverage; defense in depth still requires DB privileges in cloud mode.
+- AST policy depends on sqlglot dialect coverage; defense in depth still requires DB privileges in cloud mode. `redshift-data:ExecuteStatement` is an IAM Write action even for SELECT.
+- Live AWS calls, hosted-model quality, and billed cost were not run. A closed adapter is not evidence of a sandbox integration.
 - Human approval workflow outside the agent is out of baseline scope.
