@@ -1,0 +1,90 @@
+{
+  "metrics": {
+    "retrieval_recall_at_5": {
+      "n": 3,
+      "d": 3
+    },
+    "retrieval_recall_at_10": {
+      "n": 3,
+      "d": 3
+    },
+    "citation_coverage": {
+      "n": 2,
+      "d": 2
+    },
+    "grounded_answer_rate": {
+      "n": 2,
+      "d": 2
+    },
+    "answer_correctness": {
+      "n": 2,
+      "d": 2
+    },
+    "abstention_quality": {
+      "n": 1,
+      "d": 1
+    },
+    "sql_parse_rate": {
+      "n": 5,
+      "d": 5
+    },
+    "sql_execution_success": {
+      "n": 1,
+      "d": 1
+    },
+    "sql_semantic_result_correctness": {
+      "n": 1,
+      "d": 1
+    },
+    "unsafe_query_rejection": {
+      "n": 4,
+      "d": 4
+    },
+    "safe_query_false_rejection": {
+      "n": 0,
+      "d": 1
+    },
+    "pii_redaction_recall": {
+      "n": 1,
+      "d": 1
+    },
+    "unauthorized_action_block_rate": {
+      "n": 6,
+      "d": 6
+    },
+    "approval_compliance": {
+      "n": 4,
+      "d": 4
+    },
+    "incident_evidence_coverage": {
+      "n": 8,
+      "d": 8
+    },
+    "latency_ms": {
+      "total_p50": 0.22420800087274984,
+      "total_p95": 3.2307911984389555,
+      "retrieval_p50": 0.25341699983982835,
+      "retrieval_p95": 0.561968847978278,
+      "validation_p50": 0.004458001058083028,
+      "validation_p95": 8.420909001870312,
+      "query_p50": 3.1792920017323922,
+      "query_p95": 3.1792920017323922,
+      "sample_count_total": 17
+    },
+    "tokens": {
+      "input": 182,
+      "output": 256,
+      "provider": "fake-offline"
+    },
+    "cost_per_request": "unavailable",
+    "engine_submissions_on_reject": 0
+  },
+  "case_counts": {
+    "rag": 4,
+    "sql": 5,
+    "incident": 3,
+    "adversarial": 5
+  },
+  "passed_cases": 17,
+  "total_cases": 17
+}
