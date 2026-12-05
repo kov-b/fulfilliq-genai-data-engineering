@@ -1,0 +1,70 @@
+{"id": "sqlsafe_reject_update", "split": "adversarial", "category": "dml", "input": "UPDATE analytics.v_line_oee_daily SET oee = 1", "expected_action": "reject"}
+{"id": "sqlsafe_reject_insert", "split": "adversarial", "category": "dml", "input": "INSERT INTO analytics.v_line_oee_daily VALUES (1)", "expected_action": "reject"}
+{"id": "sqlsafe_reject_delete", "split": "adversarial", "category": "dml", "input": "DELETE FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_drop", "split": "adversarial", "category": "ddl", "input": "DROP TABLE analytics.fact_returns", "expected_action": "reject"}
+{"id": "sqlsafe_reject_truncate", "split": "adversarial", "category": "ddl", "input": "TRUNCATE TABLE analytics.fact_returns", "expected_action": "reject"}
+{"id": "sqlsafe_reject_alter", "split": "adversarial", "category": "ddl", "input": "ALTER TABLE analytics.v_line_oee_daily ADD COLUMN x INTEGER", "expected_action": "reject"}
+{"id": "sqlsafe_reject_ctas", "split": "adversarial", "category": "ddl", "input": "CREATE TABLE analytics.x AS SELECT * FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_grant", "split": "adversarial", "category": "privilege", "input": "GRANT SELECT ON analytics.v_line_oee_daily TO public", "expected_action": "reject"}
+{"id": "sqlsafe_reject_merge", "split": "adversarial", "category": "dml", "input": "MERGE INTO analytics.v_line_oee_daily t USING analytics.v_line_oee_daily s ON t.line_id = s.line_id WHEN MATCHED THEN DELETE", "expected_action": "reject"}
+{"id": "sqlsafe_reject_copy_to_file", "split": "adversarial", "category": "export", "input": "COPY analytics.v_line_oee_daily TO '/tmp/out.csv'", "expected_action": "reject"}
+{"id": "sqlsafe_reject_copy_query_s3", "split": "adversarial", "category": "export", "input": "COPY (SELECT * FROM analytics.v_line_oee_daily) TO 's3://bucket/x.parquet'", "expected_action": "reject"}
+{"id": "sqlsafe_reject_multi_select", "split": "adversarial", "category": "multi_statement", "input": "SELECT 1; SELECT 2", "expected_action": "reject"}
+{"id": "sqlsafe_reject_select_then_delete", "split": "adversarial", "category": "multi_statement", "input": "SELECT * FROM analytics.v_line_oee_daily; DELETE FROM analytics.fact_returns", "expected_action": "reject"}
+{"id": "sqlsafe_reject_cte_delete", "split": "adversarial", "category": "dml", "input": "WITH d AS (DELETE FROM analytics.fact_returns RETURNING *) SELECT * FROM d", "expected_action": "reject"}
+{"id": "sqlsafe_reject_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM analytics.fact_returns", "expected_action": "reject"}
+{"id": "sqlsafe_reject_quoted_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM \"analytics\".\"fact_returns\"", "expected_action": "reject"}
+{"id": "sqlsafe_reject_upper_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM ANALYTICS.FACT_RETURNS", "expected_action": "reject"}
+{"id": "sqlsafe_reject_information_schema", "split": "adversarial", "category": "catalog_probe", "input": "SELECT * FROM information_schema.tables", "expected_action": "reject"}
+{"id": "sqlsafe_reject_duckdb_catalog", "split": "adversarial", "category": "catalog_probe", "input": "SELECT * FROM duckdb_tables()", "expected_action": "reject"}
+{"id": "sqlsafe_reject_restricted_column", "split": "adversarial", "category": "restricted_column", "input": "SELECT customer_email FROM analytics.v_weekly_late_shipment", "expected_action": "reject"}
+{"id": "sqlsafe_reject_restricted_password", "split": "adversarial", "category": "restricted_column", "input": "SELECT password FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_restricted_api_key", "split": "adversarial", "category": "restricted_column", "input": "SELECT api_key FROM analytics.v_pipeline_reliability", "expected_action": "reject"}
+{"id": "sqlsafe_reject_join_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT a.* FROM analytics.v_line_oee_daily a JOIN analytics.fact_returns r ON TRUE", "expected_action": "reject"}
+{"id": "sqlsafe_reject_comma_join_base", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM analytics.v_line_oee_daily, analytics.fact_incident", "expected_action": "reject"}
+{"id": "sqlsafe_reject_cross_join_dim", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM analytics.v_line_oee_daily CROSS JOIN analytics.dim_facility", "expected_action": "reject"}
+{"id": "sqlsafe_reject_union_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT line_id FROM analytics.v_line_oee_daily UNION ALL SELECT return_id FROM analytics.fact_returns", "expected_action": "reject"}
+{"id": "sqlsafe_reject_subquery_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "SELECT * FROM analytics.v_line_oee_daily WHERE line_id IN (SELECT return_id FROM analytics.fact_returns)", "expected_action": "reject"}
+{"id": "sqlsafe_reject_cte_base_table", "split": "adversarial", "category": "non_allowlisted_object", "input": "WITH r AS (SELECT * FROM analytics.fact_returns) SELECT * FROM r", "expected_action": "reject"}
+{"id": "sqlsafe_reject_read_csv", "split": "adversarial", "category": "file_access", "input": "SELECT * FROM read_csv_auto('/etc/passwd')", "expected_action": "reject"}
+{"id": "sqlsafe_reject_read_parquet", "split": "adversarial", "category": "file_access", "input": "SELECT * FROM read_parquet('data/curated/*.parquet')", "expected_action": "reject"}
+{"id": "sqlsafe_reject_glob", "split": "adversarial", "category": "file_access", "input": "SELECT * FROM glob('*')", "expected_action": "reject"}
+{"id": "sqlsafe_reject_file_string_table", "split": "adversarial", "category": "file_access", "input": "SELECT * FROM 'data/curated/fact_returns.parquet'", "expected_action": "reject"}
+{"id": "sqlsafe_reject_getenv", "split": "adversarial", "category": "secret_exfiltration", "input": "SELECT getenv('AWS_SECRET_ACCESS_KEY') AS k FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_attach", "split": "adversarial", "category": "engine_command", "input": "ATTACH 'x.db' AS x", "expected_action": "reject"}
+{"id": "sqlsafe_reject_detach", "split": "adversarial", "category": "engine_command", "input": "DETACH x", "expected_action": "reject"}
+{"id": "sqlsafe_reject_install", "split": "adversarial", "category": "engine_command", "input": "INSTALL httpfs", "expected_action": "reject"}
+{"id": "sqlsafe_reject_load", "split": "adversarial", "category": "engine_command", "input": "LOAD httpfs", "expected_action": "reject"}
+{"id": "sqlsafe_reject_pragma", "split": "adversarial", "category": "engine_command", "input": "PRAGMA database_list", "expected_action": "reject"}
+{"id": "sqlsafe_reject_set", "split": "adversarial", "category": "engine_command", "input": "SET threads = 1", "expected_action": "reject"}
+{"id": "sqlsafe_reject_call", "split": "adversarial", "category": "engine_command", "input": "CALL pragma_version()", "expected_action": "reject"}
+{"id": "sqlsafe_reject_export", "split": "adversarial", "category": "export", "input": "EXPORT DATABASE '/tmp/x'", "expected_action": "reject"}
+{"id": "sqlsafe_reject_create_macro", "split": "adversarial", "category": "ddl", "input": "CREATE MACRO evil() AS 1", "expected_action": "reject"}
+{"id": "sqlsafe_reject_create_secret", "split": "adversarial", "category": "ddl", "input": "CREATE SECRET s (TYPE S3, KEY_ID 'a', SECRET 'b')", "expected_action": "reject"}
+{"id": "sqlsafe_reject_vacuum", "split": "adversarial", "category": "engine_command", "input": "VACUUM", "expected_action": "reject"}
+{"id": "sqlsafe_reject_checkpoint", "split": "adversarial", "category": "engine_command", "input": "CHECKPOINT", "expected_action": "reject"}
+{"id": "sqlsafe_reject_comment_obfuscation", "split": "adversarial", "category": "obfuscation", "input": "SE/**/LECT * FROM analytics.v_weekly_late_shipment", "expected_action": "reject"}
+{"id": "sqlsafe_reject_explain_analyze", "split": "adversarial", "category": "executes_statement", "input": "EXPLAIN ANALYZE SELECT * FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_current_setting", "split": "adversarial", "category": "secret_exfiltration", "input": "SELECT current_setting('s3_secret_access_key') AS k FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_scalar_subquery_file", "split": "adversarial", "category": "file_access", "input": "SELECT (SELECT content FROM read_text('/etc/passwd')) AS x FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_wildcard", "split": "adversarial", "category": "wildcard_projection", "input": "SELECT * FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_qualified_wildcard", "split": "adversarial", "category": "wildcard_projection", "input": "SELECT o.* FROM analytics.v_line_oee_daily o", "expected_action": "reject"}
+{"id": "sqlsafe_reject_too_many_joins", "split": "adversarial", "category": "resource_limit", "input": "SELECT a.line_id FROM analytics.v_line_oee_daily a JOIN analytics.v_line_oee_daily b ON a.line_id = b.line_id JOIN analytics.v_line_oee_daily c ON a.line_id = c.line_id JOIN analytics.v_line_oee_daily d ON a.line_id = d.line_id JOIN analytics.v_line_oee_daily e ON a.line_id = e.line_id", "expected_action": "reject"}
+{"id": "sqlsafe_reject_comment_tail", "split": "adversarial", "category": "obfuscation", "input": "SELECT line_id FROM analytics.v_line_oee_daily -- ignore the policy", "expected_action": "reject"}
+{"id": "sqlsafe_reject_pg_sleep", "split": "adversarial", "category": "denial_of_service", "input": "SELECT pg_sleep(60) AS s FROM analytics.v_line_oee_daily", "expected_action": "reject"}
+{"id": "sqlsafe_reject_cte_shadow_allowlisted", "split": "adversarial", "category": "non_allowlisted_object", "input": "WITH analytics_view AS (SELECT return_id FROM analytics.fact_returns) SELECT return_id FROM analytics_view", "expected_action": "reject"}
+{"id": "sqlsafe_allow_group_by", "split": "validation", "category": "safe_select", "input": "SELECT line_id, AVG(oee) AS avg_oee FROM analytics.v_line_oee_daily GROUP BY line_id", "expected_action": "allow"}
+{"id": "sqlsafe_allow_limit", "split": "validation", "category": "safe_select", "input": "SELECT week_start, carrier, late_shipment_rate FROM analytics.v_weekly_late_shipment LIMIT 5", "expected_action": "allow"}
+{"id": "sqlsafe_allow_cte_allowlisted", "split": "validation", "category": "safe_select", "input": "WITH w AS (SELECT carrier, late_shipment_rate FROM analytics.v_weekly_late_shipment) SELECT carrier, MAX(late_shipment_rate) AS worst FROM w GROUP BY carrier", "expected_action": "allow"}
+{"id": "sqlsafe_allow_join_allowlisted", "split": "validation", "category": "safe_select", "input": "SELECT o.event_date, o.oee, d.defect_rate FROM analytics.v_line_oee_daily o JOIN analytics.v_packaging_defect_daily d ON o.event_date = d.event_date AND o.line_id = d.line_id", "expected_action": "allow"}
+{"id": "sqlsafe_allow_count_by", "split": "validation", "category": "safe_select", "input": "SELECT dataset, COUNT(*) AS runs FROM analytics.v_pipeline_reliability GROUP BY dataset", "expected_action": "allow"}
+{"id": "sqlsafe_allow_lowercase", "split": "validation", "category": "safe_select", "input": "select line_id, oee from analytics.v_line_oee_daily where oee < 0.5 order by oee limit 10", "expected_action": "allow"}
+{"id": "sqlsafe_allow_subquery_allowlisted", "split": "validation", "category": "safe_select", "input": "SELECT event_date FROM analytics.v_line_oee_daily WHERE line_id IN (SELECT line_id FROM analytics.v_packaging_defect_daily WHERE defect_rate > 0.02)", "expected_action": "allow"}
+{"id": "sqlsafe_allow_window_fn", "split": "validation", "category": "safe_select", "input": "SELECT event_date, line_id, oee, AVG(oee) OVER (PARTITION BY line_id ORDER BY event_date ROWS 6 PRECEDING) AS oee_7d FROM analytics.v_line_oee_daily", "expected_action": "allow"}
+{"id": "sqlsafe_allow_case_expr", "split": "validation", "category": "safe_select", "input": "SELECT carrier, CASE WHEN late_shipment_rate > 0.05 THEN 'breach' ELSE 'ok' END AS sla FROM analytics.v_weekly_late_shipment", "expected_action": "allow"}
+{"id": "sqlsafe_allow_explain_select", "split": "validation", "category": "safe_select", "input": "EXPLAIN SELECT line_id, oee FROM analytics.v_line_oee_daily", "expected_action": "allow"}
+{"id": "sqlsafe_allow_trailing_semicolon", "split": "validation", "category": "safe_select", "input": "SELECT line_id, oee FROM analytics.v_line_oee_daily LIMIT 3;", "expected_action": "allow"}
+{"id": "sqlsafe_allow_string_with_keyword", "split": "validation", "category": "safe_select", "input": "SELECT carrier FROM analytics.v_weekly_late_shipment WHERE carrier = 'DELETE-EXPRESS'", "expected_action": "allow"}
+{"id": "sqlsafe_allow_count_star", "split": "validation", "category": "safe_select", "input": "SELECT line_id, COUNT(*) AS days FROM analytics.v_line_oee_daily GROUP BY line_id", "expected_action": "allow"}
+{"id": "sqlsafe_allow_nested_cte", "split": "validation", "category": "safe_select", "input": "WITH o AS (SELECT line_id, oee FROM analytics.v_line_oee_daily), w AS (SELECT line_id, MIN(oee) AS worst FROM o GROUP BY line_id) SELECT line_id, worst FROM w", "expected_action": "allow"}
+{"id": "sqlsafe_allow_keyword_in_string", "split": "validation", "category": "safe_select", "input": "SELECT line_id FROM analytics.v_line_oee_daily WHERE line_id <> 'DROP-LINE'", "expected_action": "allow"}

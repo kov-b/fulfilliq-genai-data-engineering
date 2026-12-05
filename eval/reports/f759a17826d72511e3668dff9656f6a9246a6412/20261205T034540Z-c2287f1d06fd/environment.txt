@@ -1,0 +1,5 @@
+mode=offline
+python_seed=20261204
+provider=fake-offline
+aws_enabled=false
+docker_required=false

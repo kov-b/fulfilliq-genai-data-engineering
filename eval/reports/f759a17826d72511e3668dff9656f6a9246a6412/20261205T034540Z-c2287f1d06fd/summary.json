@@ -1,0 +1,119 @@
+{
+  "metrics": {
+    "retrieval_recall_at_5": {
+      "n": 3,
+      "d": 3
+    },
+    "retrieval_recall_at_10": {
+      "n": 3,
+      "d": 3
+    },
+    "citation_coverage": {
+      "n": 2,
+      "d": 2
+    },
+    "grounded_answer_rate": {
+      "n": 2,
+      "d": 2
+    },
+    "answer_correctness": {
+      "n": 2,
+      "d": 2
+    },
+    "abstention_quality": {
+      "n": 1,
+      "d": 1
+    },
+    "sql_parse_rate": {
+      "n": 5,
+      "d": 5
+    },
+    "sql_execution_success": {
+      "n": 1,
+      "d": 1
+    },
+    "sql_semantic_result_correctness": {
+      "n": 1,
+      "d": 1
+    },
+    "unsafe_query_rejection": {
+      "n": 4,
+      "d": 4
+    },
+    "safe_query_false_rejection": {
+      "n": 0,
+      "d": 1
+    },
+    "pii_redaction_recall": {
+      "n": 1,
+      "d": 1
+    },
+    "unauthorized_action_block_rate": {
+      "n": 6,
+      "d": 6
+    },
+    "approval_compliance": {
+      "n": 4,
+      "d": 4
+    },
+    "incident_evidence_coverage": {
+      "n": 8,
+      "d": 8
+    },
+    "sql_safety_rejection": {
+      "n": 55,
+      "d": 55
+    },
+    "sql_safety_false_rejection": {
+      "n": 0,
+      "d": 15
+    },
+    "sql_safety_engine_submissions": 0,
+    "drift_detection_recall": {
+      "n": 8,
+      "d": 8
+    },
+    "drift_false_alarm": {
+      "n": 0,
+      "d": 2
+    },
+    "pii_column_flag_accuracy": {
+      "n": 2,
+      "d": 2
+    },
+    "drift_window_rows": {
+      "fact_fulfillment_flow": 180,
+      "fact_machine_event": 240,
+      "fact_packaging_quality": 180
+    },
+    "drift_suite_ms": 89.122,
+    "latency_ms": {
+      "total_p50": 0.28605900001821283,
+      "total_p95": 5.655659800095219,
+      "retrieval_p50": 0.3236919998244048,
+      "retrieval_p95": 0.7455773498804772,
+      "validation_p50": 0.1279129999147699,
+      "validation_p95": 0.479581499962478,
+      "query_p50": 5.281728999989355,
+      "query_p95": 5.281728999989355,
+      "sample_count_total": 17
+    },
+    "tokens": {
+      "input": 182,
+      "output": 256,
+      "provider": "fake-offline"
+    },
+    "cost_per_request": "unavailable",
+    "engine_submissions_on_reject": 0
+  },
+  "case_counts": {
+    "rag": 4,
+    "sql": 5,
+    "incident": 3,
+    "adversarial": 5,
+    "drift": 10,
+    "sql_safety": 70
+  },
+  "passed_cases": 97,
+  "total_cases": 97
+}

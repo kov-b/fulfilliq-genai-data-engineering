@@ -1,4 +1,4 @@
-version: sql_policy.v1.0.0
+version: sql_policy.v1.1.0
 allowlisted_views:
   - analytics.v_weekly_late_shipment
   - analytics.v_line_oee_daily

@@ -15,9 +15,10 @@ versions:
   prompt_sql: sql_planner.v1.0.0
   prompt_investigator: investigator.v1.0.0
   tool_schema: tools.v1.0.0
-  sql_policy: sql_policy.v1.0.0
+  sql_policy: sql_policy.v1.1.0
   guardrail: app_guard.v1.0.0
-  evaluator: fulfilliq-eval.v1.0.0
+  evaluator: fulfilliq-eval.v1.1.0
+  drift: drift.v1.0.0
 provider:
   name: fake-offline
   model: deterministic-template.v1
@@ -41,6 +42,9 @@ sql:
     - secret
     - password
     - api_key
+quality:
+  drift_baseline: eval/baselines/drift_baseline.v1.0.0.json
+  drift_min_rows: 100
 retrieval:
   k_default: 5
   require_citations: true

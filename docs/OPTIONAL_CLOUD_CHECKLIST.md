@@ -10,7 +10,7 @@ Offline tests and demos do not use this checklist. Do not mark hosted quality, b
 4. Cross-Region inference left false, or `aws.cross_region_reviewed: true` after a written review
 5. A credential signal is present (`AWS_PROFILE`, access key pair, container credentials, or web identity). Do not commit the values.
 6. `boto3` installed for Bedrock, Athena, and Redshift. OpenSearch live search stays closed: the data-plane client is not bundled.
-7. Bedrock `model_id` or `inference_profile` comes from config, not from a hard-coded resume claim.
+7. Bedrock `model_id` or `inference_profile` comes from config, not from hard-coded values.
 8. If `guardrail_id` is set, `guardrail_compatibility_checked` is true for that model and Region. Guardrails still do not validate tool arguments.
 9. Athena workgroup is the dedicated read-only workgroup. Set `output_location` with encryption, or `workgroup_enforces_output: true`.
 10. Redshift has exactly one of `cluster_identifier` or `workgroup_name`, plus `db_user` limited to `USAGE` and `SELECT` on allowlisted views. Do not grant write privileges. Do not call batch execute.

@@ -8,7 +8,7 @@ These Mermaid sources are intentionally stored in the build package so the imple
 flowchart LR
   subgraph DATA[Data plane]
     A[Synthetic operations events] --> B[Raw Parquet / S3]
-    B --> C[Spark, SQL, quality checks]
+    B --> C[Pandas + SQL transforms, quality and drift checks]
     C --> D[Curated source-of-truth marts]
     D --> E[DuckDB local views]
     D --> F[Optional Athena / Redshift views]
