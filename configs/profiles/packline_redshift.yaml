@@ -7,7 +7,7 @@
 # user (IAMR:<role-name> on serverless) USAGE on schema mart and SELECT on these tables.
 profile: packline_redshift
 versions:
-  sql_policy: sql_policy.v1.1.0-packline
+  sql_policy: sql_policy.v1.1.0+packline
 sql:
   engine: redshift
   dialect: redshift

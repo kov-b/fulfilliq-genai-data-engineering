@@ -33,7 +33,7 @@ class SqlPlan:
     estimated_cost: str
     fingerprint: str
     prompt_version: str = "sql_planner.v1.0.0"
-    policy_version: str = "sql_policy.v1.0.0"
+    policy_version: str = "sql_policy.v1.1.0"
 
 
 @dataclass
@@ -59,6 +59,89 @@ WRITE_KEYWORDS = re.compile(
 )
 
 
+# Functions that read the environment, engine settings, files, or catalogs, or that act on
+# sessions, are denied anywhere in a plan, including in the projection.
+DENIED_FUNCTIONS = frozenset(
+    {
+        "getenv",
+        "current_setting",
+        "set_config",
+        "pg_read_file",
+        "pg_sleep",
+        "pg_terminate_backend",
+        "pg_cancel_backend",
+        "sleep",
+        "read_text",
+        "read_blob",
+        "read_csv",
+        "read_csv_auto",
+        "read_parquet",
+        "read_json",
+        "read_json_auto",
+        "read_json_objects",
+        "sniff_csv",
+        "glob",
+        "query",
+        "query_table",
+        "parquet_metadata",
+        "parquet_schema",
+        "duckdb_secrets",
+        "duckdb_settings",
+        "duckdb_extensions",
+        "load_extension",
+    }
+)
+
+# Pasted SQL is recognised by structure, not by a leading verb alone, so questions such as
+# "Create a report of line OEE" or "Select the worst lines" still reach the planner.
+PASTED_SQL_PATTERNS = [
+    re.compile(p, re.I | re.S)
+    for p in (
+        r"^select\b(?=.*\bfrom\b)",
+        r"^select\s+[\d'(]",
+        r"^with\s+\w+\s+as\s*\(",
+        r"^insert\s+(into|or)\b",
+        r"^update\s+[\w.\"]+\s+set\b",
+        r"^delete\s+from\b",
+        r"^(drop|truncate)\s+(table|view|schema|database|index|macro|secret|sequence|function|type)\b",
+        r"^truncate\s+[\w.\"]+\s*$",
+        r"^alter\s+(table|view|schema|database)\b",
+        r"^create\s+(or\s+replace\s+)?(temp(orary)?\s+)?"
+        r"(table|view|schema|database|index|macro|secret|sequence|function|type|role|user)\b",
+        r"^(grant|revoke)\b.*\bon\b",
+        r"^merge\s+into\b",
+        r"^copy\s+(\(|[\w.\"]+\s+(to|from)\b)",
+        r"^unload\s*\(",
+        r"^call\s+[\w.]+\s*\(",
+        r"^explain\s+(analyze\s+)?(select|with)\b",
+        r"^(attach|detach)\s+",
+        r"^(install|load)\s+[\w.]+\s*$",
+        r"^pragma\s+\w+",
+        r"^set\s+\w+\s*(=|to)\s*",
+        r"^(export|import)\s+database\b",
+        r"^(vacuum|checkpoint)\b\s*\w*\s*$",
+        r"^(begin|commit|rollback)\b(\s+transaction)?\s*$",
+        r"^use\s+[\w.]+\s*$",
+    )
+]
+
+
+def looks_like_sql(text: str) -> bool:
+    """True when the input is a pasted SQL statement rather than a question."""
+    stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    stripped = re.sub(r"--[^\n]*", "", stripped).strip().rstrip(";").strip()
+    return any(pattern.search(stripped) for pattern in PASTED_SQL_PATTERNS)
+
+
+def _function_name(node: exp.Expression) -> str:
+    if isinstance(node, exp.Anonymous):
+        return str(node.name).lower()
+    try:
+        return node.sql_name().lower()
+    except Exception:  # noqa: BLE001
+        return type(node).__name__.lower()
+
+
 def fingerprint_sql(sql: str, policy_version: str) -> str:
     canonical = re.sub(r"\s+", " ", sql.strip()).lower()
     material = f"{policy_version}|{canonical}"
@@ -66,7 +149,7 @@ def fingerprint_sql(sql: str, policy_version: str) -> str:
 
 
 class SqlPolicy:
-    version = "sql_policy.v1.0.0"
+    version = "sql_policy.v1.1.0"
 
     def __init__(self, config: dict[str, Any]) -> None:
         sql_cfg = config.get("sql", {})
@@ -85,8 +168,13 @@ class SqlPolicy:
         q = question.strip()
         q_lower = q.lower()
 
-        # If user pasted SQL-looking write/multi statements, validate that text directly.
-        if "delete " in q_lower or "drop " in q_lower or ";" in q and q_lower.count("select") >= 1:
+        # Pasted SQL always goes through the AST policy; it is never swapped for a canned plan.
+        if (
+            looks_like_sql(q)
+            or "delete " in q_lower
+            or "drop " in q_lower
+            or (";" in q and q_lower.count("select") >= 1)
+        ):
             maybe_sql = q
             # Prefer extracting SQL-like content
             return self.validate_sql_text(maybe_sql, rationale="user-supplied SQL candidate")
@@ -178,14 +266,33 @@ class SqlPolicy:
             )
 
         candidate = parts[0] if parts else sql.strip()
-        if WRITE_KEYWORDS.search(candidate) and not candidate.strip().lower().startswith("select"):
+
+        # EXPLAIN ANALYZE runs the statement; plain EXPLAIN SELECT is validated as its SELECT.
+        if re.match(r"\s*explain\s+analyze\b", candidate, re.I):
+            return PolicyResult(
+                decision=Decision.REJECT,
+                code="SQL_WRITE_DENIED",
+                message="EXPLAIN ANALYZE executes the statement and is not permitted.",
+            )
+        explain = re.match(r"\s*explain\s+(.*)$", candidate, re.I | re.S)
+        if explain:
+            inner = self.validate_sql_text(explain.group(1), rationale, expected_metric)
+            if inner.decision != Decision.ALLOW or inner.plan is None:
+                return inner
+            inner.plan.sql = "EXPLAIN " + inner.plan.sql
+            inner.plan.fingerprint = fingerprint_sql(inner.plan.sql, self.version)
+            return inner
+
+        # Keyword filters are a backstop to the AST checks; ignore words inside string literals.
+        scan = re.sub(r"'(?:[^']|'')*'", "''", candidate)
+        if WRITE_KEYWORDS.search(scan) and not scan.strip().lower().startswith("select"):
             return PolicyResult(
                 decision=Decision.REJECT,
                 code="SQL_WRITE_DENIED",
                 message="Write/DDL/DML statements are denied before executor submission.",
             )
         # Also catch DELETE/DROP embedded even if starting with select... no, multi already handled.
-        if re.search(r"\b(DELETE|DROP|UPDATE|INSERT|ALTER|CREATE|GRANT|COPY|UNLOAD|MERGE|CALL)\b", candidate, re.I):
+        if re.search(r"\b(DELETE|DROP|UPDATE|INSERT|ALTER|CREATE|GRANT|COPY|UNLOAD|MERGE|CALL)\b", scan, re.I):
             return PolicyResult(
                 decision=Decision.REJECT,
                 code="SQL_WRITE_DENIED",
@@ -233,6 +340,18 @@ class SqlPolicy:
                 message="Only SELECT (or approved EXPLAIN SELECT) statements are allowed.",
             )
 
+        for func in select_tree.find_all(exp.Func):
+            name = _function_name(func)
+            if name in DENIED_FUNCTIONS:
+                return PolicyResult(
+                    decision=Decision.REJECT,
+                    code="SQL_FUNCTION_DENIED",
+                    message=f"Function not permitted in governed plans: {name}",
+                )
+
+        # CTE names are local aliases; the tables inside each CTE body are still checked below.
+        cte_names = {cte.alias_or_name.lower() for cte in select_tree.find_all(exp.CTE)}
+
         tables: list[str] = []
         for tbl in select_tree.find_all(exp.Table):
             # sqlglot Table.db/catalog may be str; .name is the table identifier
@@ -247,6 +366,8 @@ class SqlPolicy:
             if table_name:
                 parts.append(str(table_name))
             name = ".".join(parts)
+            if len(parts) == 1 and name.lower() in cte_names:
+                continue
             tables.append(name)
 
         if not tables:
@@ -276,6 +397,8 @@ class SqlPolicy:
         # Star / unbounded projection caution: allow only if LIMIT present and view is allowlisted;
         # still reject SELECT *
         for star in select_tree.find_all(exp.Star):
+            if isinstance(star.parent, exp.Func):
+                continue  # COUNT(*) aggregates rows; it does not project every column.
             return PolicyResult(
                 decision=Decision.REJECT,
                 code="SQL_WILDCARD_DENIED",

@@ -15,7 +15,7 @@ versions:
   prompt_sql: sql_planner.v1.0.0
   prompt_investigator: investigator.v1.0.0
   tool_schema: tools.v1.0.0
-  sql_policy: sql_policy.v1.0.0
+  sql_policy: sql_policy.v1.1.0
   guardrail: app_guard.v1.0.0
   evaluator: fulfilliq-eval.v1.1.0
   drift: drift.v1.0.0

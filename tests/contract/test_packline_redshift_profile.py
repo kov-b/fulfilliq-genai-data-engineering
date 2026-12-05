@@ -24,7 +24,7 @@ def _live_shape(cfg):
 def test_profile_allowlists_only_analyst_marts():
     cfg = load_profile("packline_redshift")
     policy = SqlPolicy(cfg)
-    assert policy.version == "sql_policy.v1.1.0-packline" != SqlPolicy(load_config()).version
+    assert policy.version == "sql_policy.v1.1.0+packline" != SqlPolicy(load_config()).version
     assert policy.dialect == "redshift"
     assert policy.validate_sql_text(OEE_BY_FACILITY, rationale="t").decision == Decision.ALLOW
     for sql in (
