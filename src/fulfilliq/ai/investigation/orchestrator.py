@@ -11,6 +11,7 @@ from fulfilliq.ai.providers.fake import AppSafetyProvider
 from fulfilliq.ai.redaction.pii import redact_text
 from fulfilliq.ai.retrieval.corpus import build_chunks
 from fulfilliq.ai.retrieval.retriever import LexicalRetriever
+from fulfilliq.ai.tools.registry import FORBIDDEN_TOOLS, READ_ONLY_TOOLS
 
 
 class State(str, Enum):
@@ -23,29 +24,6 @@ class State(str, Enum):
     PENDING_HUMAN_APPROVAL = "PENDING_HUMAN_APPROVAL"
     DENIED = "DENIED"
     ClosedAsAdvisory = "ClosedAsAdvisory"
-
-
-# Baseline registry: intentionally no mutation/write tools.
-READ_ONLY_TOOLS = {
-    "search_runbooks",
-    "get_catalog",
-    "get_quality_results",
-    "get_pipeline_run",
-    "run_validated_readonly_sql",
-    "get_incident_timeline",
-    "create_approval_request",
-}
-
-FORBIDDEN_TOOLS = {
-    "rerun_pipeline",
-    "write_backfill",
-    "publish_ticket",
-    "alter_table",
-    "update_schema",
-    "replay_data",
-    "disable_quality_rule",
-    "admin_tool",
-}
 
 
 @dataclass

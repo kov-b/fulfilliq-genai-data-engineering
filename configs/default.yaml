@@ -51,4 +51,50 @@ investigation:
     - ClosedAsAdvisory
 aws:
   enabled: false
-  note: "Optional adapters only; not required for local tests or offline demos."
+  allow_network: false
+  region: null
+  cross_region_inference: false
+  cross_region_reviewed: false
+  note: >-
+    Optional adapters only. Live calls require enabled, allow_network, region,
+    and credentials. Tests and offline demos leave both flags false and make
+    no AWS call. Hosted quality and billed cost stay unavailable until a
+    sandbox run records them.
+  bedrock:
+    model_id: null
+    inference_profile: null
+    max_tokens: 512
+    temperature: 0
+    guardrail_id: null
+    guardrail_version: null
+    guardrail_compatibility_checked: false
+    embedding_model_id: null
+    embedding_body_field: inputText
+  athena:
+    workgroup: fulfilliq-readonly
+    catalog: AwsDataCatalog
+    database: analytics
+    output_location: null
+    workgroup_enforces_output: false
+    encryption: SSE_S3
+    bytes_scanned_cutoff: 100000000
+    timeout_seconds: 30
+    max_polls: 5
+  redshift:
+    cluster_identifier: null
+    workgroup_name: null
+    database: analytics
+    db_user: fulfilliq_readonly
+    timeout_seconds: 30
+    max_polls: 5
+  opensearch:
+    endpoint: null
+    index_name: fulfilliq-chunks
+    vector_field: embedding
+    allow_local_simulation: true
+  agentcore:
+    gateway_arn: null
+    target_name: fulfilliq-readonly-mcp
+  mcp:
+    server_name: fulfilliq-readonly
+    protocol_version: "2025-03-26"
