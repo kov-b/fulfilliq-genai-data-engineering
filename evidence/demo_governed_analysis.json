@@ -1,0 +1,102 @@
+{
+  "scenario": "governed_analysis",
+  "mode": "offline",
+  "proposal": {
+    "decision": "allow",
+    "code": "SQL_ALLOW",
+    "message": "Plan allowed pending confirmation.",
+    "engine_submission": false,
+    "plan": {
+      "sql": "SELECT week_start, carrier, packages, late_packages, late_shipment_rate FROM analytics.v_weekly_late_shipment ORDER BY week_start DESC, carrier LIMIT 24",
+      "tables": [
+        "analytics.v_weekly_late_shipment"
+      ],
+      "projected_columns": [
+        "week_start",
+        "carrier",
+        "packages",
+        "late_packages",
+        "late_shipment_rate"
+      ],
+      "limit": 24,
+      "rationale": "Weekly late-shipment rate from allowlisted analytics view.",
+      "fingerprint": "93a6d37367e6dcdd15f462b994ac22742602ce6af8f20013f926ee181c820c51",
+      "policy_version": "sql_policy.v1.0.0",
+      "estimated_cost": "local_duckdb_unavailable_cloud_cost"
+    },
+    "confirmation_token": "4f73553f29f944a7c095cbc9"
+  },
+  "execution": {
+    "ok": true,
+    "engine_submission": true,
+    "rows": [
+      {
+        "week_start": "2026-11-30",
+        "carrier": "SYN-EXPRESS",
+        "packages": 3807,
+        "late_packages": 287,
+        "late_shipment_rate": 0.07538744418177042
+      },
+      {
+        "week_start": "2026-11-30",
+        "carrier": "SYN-GROUND",
+        "packages": 3569,
+        "late_packages": 169,
+        "late_shipment_rate": 0.04735219949565705
+      },
+      {
+        "week_start": "2026-11-30",
+        "carrier": "SYN-LOCAL",
+        "packages": 3927,
+        "late_packages": 187,
+        "late_shipment_rate": 0.047619047619047616
+      },
+      {
+        "week_start": "2026-11-23",
+        "carrier": "SYN-EXPRESS",
+        "packages": 6314,
+        "late_packages": 444,
+        "late_shipment_rate": 0.07031992397846057
+      },
+      {
+        "week_start": "2026-11-23",
+        "carrier": "SYN-GROUND",
+        "packages": 6497,
+        "late_packages": 297,
+        "late_shipment_rate": 0.04571340618747114
+      },
+      {
+        "week_start": "2026-11-23",
+        "carrier": "SYN-LOCAL",
+        "packages": 6696,
+        "late_packages": 256,
+        "late_shipment_rate": 0.038231780167264036
+      },
+      {
+        "week_start": "2026-11-16",
+        "carrier": "SYN-EXPRESS",
+        "packages": 2870,
+        "late_packages": 150,
+        "late_shipment_rate": 0.05226480836236934
+      },
+      {
+        "week_start": "2026-11-16",
+        "carrier": "SYN-GROUND",
+        "packages": 2670,
+        "late_packages": 130,
+        "late_shipment_rate": 0.04868913857677903
+      },
+      {
+        "week_start": "2026-11-16",
+        "carrier": "SYN-LOCAL",
+        "packages": 3110,
+        "late_packages": 150,
+        "late_shipment_rate": 0.04823151125401929
+      }
+    ],
+    "row_count": 9,
+    "fingerprint": "93a6d37367e6dcdd15f462b994ac22742602ce6af8f20013f926ee181c820c51"
+  },
+  "engine_submissions_delta": 1,
+  "synthetic_notice": true
+}

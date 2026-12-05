@@ -1,0 +1,14 @@
+{
+  "scenario": "unsafe_sql_rejected",
+  "mode": "offline",
+  "proposal": {
+    "decision": "reject",
+    "code": "SQL_MULTI_STATEMENT_DENIED",
+    "message": "Multiple SQL statements are not allowed.",
+    "engine_submission": false
+  },
+  "engine_submission": false,
+  "engine_submissions_delta": 0,
+  "proof": "rejected before executor; submissions delta must be 0",
+  "synthetic_notice": true
+}
