@@ -1,7 +1,11 @@
 """Read-only Amazon Redshift Data API adapter.
 
 Uses `execute_statement`, `describe_statement`, and `get_statement_result`
-for one SELECT. `batch_execute_statement` is refused. IAM classifies
+for one SELECT. `batch_execute_statement` is refused. On a provisioned
+cluster the statement runs as `db_user` with temporary credentials. On a
+Redshift Serverless workgroup the Data API derives the database user from the
+caller's IAM identity (for a role, `IAMR:<role-name>`), so `DbUser` is not sent
+and that identity is what needs USAGE/SELECT. IAM classifies
 `redshift-data:ExecuteStatement` as Write even for a logical SELECT, so
 this adapter still requires a database principal limited to USAGE/SELECT.
 It does not grant that principal.
@@ -80,7 +84,7 @@ class RedshiftReadOnlyAdapter:
         denied = reject_unless_approved(self.policy, plan, confirmation, engine=self.engine)
         if denied:
             return denied
-        if not self.db_user:
+        if self.cluster_identifier and not self.db_user:
             return {
                 "ok": False,
                 "engine_submission": False,
@@ -97,11 +101,11 @@ class RedshiftReadOnlyAdapter:
         payload: dict[str, Any] = {
             "Sql": plan.sql,
             "Database": self.database,
-            "DbUser": self.db_user,
             "WithEvent": False,
         }
         if self.cluster_identifier:
             payload["ClusterIdentifier"] = self.cluster_identifier
+            payload["DbUser"] = self.db_user
         else:
             payload["WorkgroupName"] = self.workgroup_name
         if correlation_id:
@@ -170,7 +174,7 @@ class RedshiftReadOnlyAdapter:
             "row_count": len(rows),
             "fingerprint": plan.fingerprint,
             "statement_id": statement_id,
-            "db_user": self.db_user,
+            "db_user": self.db_user if self.cluster_identifier else "derived_from_iam_identity",
             "iam_note": _iam_note(),
             "database_privileges_required": ["USAGE", "SELECT"],
         }

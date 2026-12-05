@@ -1,0 +1,33 @@
+# Governed NL-to-SQL over the Packline OEE marts on Redshift Serverless
+# (github.com/kov-b/packline-metrics, workgroup "packline-warehouse").
+#
+# Only the analyst marts are allowlisted; ops.quarantine_event, ds.*, and any operator
+# identifier stay out. Network flags stay closed here. For a live run, copy this file,
+# set aws.enabled, aws.allow_network, and aws.region, and grant the caller's database
+# user (IAMR:<role-name> on serverless) USAGE on schema mart and SELECT on these tables.
+profile: packline_redshift
+versions:
+  sql_policy: sql_policy.v1.1.0-packline
+sql:
+  engine: redshift
+  dialect: redshift
+  default_limit: 100
+  allowlisted_views:
+    - mart.fact_machine_hour
+    - mart.fact_line_day
+    - mart.dim_machine
+  restricted_columns:
+    - operator_id
+    - operator_id_hashed
+    - customer_email
+    - customer_name
+    - employee_name
+    - secret
+    - password
+    - api_key
+aws:
+  redshift:
+    cluster_identifier: null
+    workgroup_name: packline-warehouse
+    database: dev
+    db_user: null
