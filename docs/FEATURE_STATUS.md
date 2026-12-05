@@ -5,6 +5,9 @@ Buckets: **implemented** (code and tests exist), **measured** (a saved offline r
 | Feature | Buckets | Evidence |
 |---|---|---|
 | Synthetic generator + star schema + DQ | implemented, measured | `tests/unit`; generation manifest after `make generate-synthetic-data` |
+| Schema + PSI drift detection | implemented, measured | `tests/unit/test_drift.py`; drift suite in the offline eval (120-day synthetic history) |
+| SQL policy v1.1.0 hardening | implemented, measured | `tests/unit/test_sql_policy_hardening.py`; 70-case SQL safety suite in the offline eval |
+| Packline Redshift profile | implemented, simulated | `tests/contract/test_packline_redshift_profile.py`. Injected transport only. |
 | DuckDB analytics marts | implemented, measured | local Parquet/DuckDB; offline eval |
 | Citation-first RAG + abstention + offline fallback | implemented, measured | offline eval scorecard |
 | Governed NL-to-SQL + no-engine-call rejects | implemented, measured | offline eval and adversarial tests |

@@ -1,0 +1,54 @@
+{
+  "run_id": "c2287f1d06fd",
+  "timestamp_utc": "2026-12-05T03:45:40.728829Z",
+  "git_sha": "f759a17826d72511e3668dff9656f6a9246a6412",
+  "mode": "offline",
+  "dataset": {
+    "version": "synthetic-fulfillment-v3.0.0",
+    "hash": "a6c6177a1966936a032d669f12b50c95e1d821c03815103fbb68e80f80672e78",
+    "splits": [
+      "development",
+      "validation",
+      "holdout",
+      "adversarial"
+    ],
+    "case_counts": {
+      "rag": 4,
+      "sql": 5,
+      "incident": 3,
+      "adversarial": 5,
+      "drift": 10,
+      "sql_safety": 70
+    }
+  },
+  "corpus": {
+    "snapshot_hash": "20b59567f1990520b71d23e308639d96f31ccdfb01787beb6c8c5d594c74c402",
+    "chunker_version": "chunker.v1.0.0",
+    "index_version": "lexical-index.v1.0.0",
+    "embedding_version": "fake-hash-embedder.v1.0.0"
+  },
+  "configuration": {
+    "prompt_versions": {
+      "rag": "rag_answer.v1.0.0",
+      "sql": "sql_planner.v1.0.0",
+      "investigator": "investigator.v1.0.0"
+    },
+    "tool_schema_version": "tools.v1.0.0",
+    "sql_policy_version": "sql_policy.v1.1.0",
+    "guardrail_version": "app_guard.v1.0.0",
+    "drift_version": "drift.v1.0.0",
+    "provider": {
+      "name": "fake-offline",
+      "model": "deterministic-template.v1",
+      "inference_profile": null
+    }
+  },
+  "evaluator_version": "fulfilliq-eval.v1.1.0",
+  "random_seed": 20261204,
+  "limitations": [
+    "Synthetic data only; no Amazon/customer/production impact claims.",
+    "Offline fake provider/embedder; hosted model quality not measured.",
+    "Cost is unavailable without a dated price table / billing export.",
+    "Optional AWS adapters were not invoked. Live cloud behavior, hosted-model quality, and billed cost are unavailable."
+  ]
+}
