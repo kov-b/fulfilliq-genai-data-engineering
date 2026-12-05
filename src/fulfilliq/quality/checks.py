@@ -8,7 +8,12 @@ from typing import Any
 
 import pandas as pd
 
+from fulfilliq.config import load_config
+from fulfilliq.quality.drift import detect_drift, load_baseline
 from fulfilliq.transforms.star_schema import load_curated
+
+# Incident fixtures cite this id for schema drift on the machine-event feed.
+SCHEMA_EVIDENCE_IDS = {"fact_machine_event": "dq.schema_machine_event_91"}
 
 
 @dataclass
@@ -20,7 +25,9 @@ class QualityFinding:
     evidence_id: str | None = None
 
 
-def run_quality_checks(curated_dir: Path) -> list[QualityFinding]:
+def run_quality_checks(
+    curated_dir: Path, baseline_path: Path | None = None
+) -> list[QualityFinding]:
     tables = load_curated(curated_dir)
     findings: list[QualityFinding] = []
 
@@ -131,16 +138,68 @@ def run_quality_checks(curated_dir: Path) -> list[QualityFinding]:
             )
         )
 
-    # Synthetic schema-drift evidence id used by incident fixtures
-    findings.append(
-        QualityFinding(
-            check_id="schema_drift_probe",
-            dataset="fact_machine_event",
-            status="pass",
-            detail="baseline schema recorded; incident fixture references dq.schema_machine_event_91",
-            evidence_id="dq.schema_machine_event_91",
+    findings.extend(drift_findings(tables, baseline_path))
+    return findings
+
+
+def drift_findings(
+    tables: dict[str, pd.DataFrame], baseline_path: Path | None = None
+) -> list[QualityFinding]:
+    """Schema and PSI drift against the versioned baseline; a missing baseline fails closed."""
+    cfg = load_config()
+    path = baseline_path or Path(cfg["_root"]) / cfg["quality"]["drift_baseline"]
+    if not path.exists():
+        return [
+            QualityFinding(
+                check_id="schema_drift",
+                dataset="all_monitored",
+                status="fail",
+                detail=f"drift baseline missing: {path.name}",
+                evidence_id="dq.drift_baseline",
+            )
+        ]
+    baseline = load_baseline(path)
+    window = baseline.get("window") or [None, None]
+    min_rows = int(cfg["quality"]["drift_min_rows"])
+    result = detect_drift(baseline, tables, min_rows=min_rows, after=window[1])
+    findings: list[QualityFinding] = []
+    for item in result["schema"]:
+        parts = [
+            f"{key}={','.join(item[key]) if isinstance(item[key], list) else item[key]}"
+            for key in ("added", "removed", "retyped", "pii_like_added")
+            if item[key]
+        ]
+        findings.append(
+            QualityFinding(
+                check_id="schema_drift",
+                dataset=item["dataset"],
+                status="fail" if item["drifted"] else "pass",
+                detail="; ".join(parts) if parts else f"matches baseline {baseline['version']}",
+                evidence_id=SCHEMA_EVIDENCE_IDS.get(
+                    item["dataset"], f"dq.schema_drift_{item['dataset']}"
+                ),
+            )
         )
-    )
+    for item in result["distribution"]:
+        if item["status"] == "insufficient_sample":
+            detail = (
+                f"skipped: {item['current_rows']} current / {item['baseline_rows']} baseline rows,"
+                f" PSI needs {cfg['quality']['drift_min_rows']}"
+            )
+        else:
+            detail = (
+                f"psi={item['psi']:.4f} {item['status']}; null_rate "
+                f"{item['null_rate_baseline']:.3f}->{item['null_rate_current']:.3f}"
+            )
+        findings.append(
+            QualityFinding(
+                check_id="distribution_drift",
+                dataset=f"{item['dataset']}.{item['column']}",
+                status="fail" if item["status"] == "drift" else "pass",
+                detail=detail,
+                evidence_id=f"dq.psi_{item['dataset']}.{item['column']}",
+            )
+        )
     return findings
 
 

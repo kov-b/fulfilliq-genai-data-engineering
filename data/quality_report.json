@@ -49,10 +49,94 @@
     "evidence_id":"dq.pii_canary"
   },
   {
-    "check_id":"schema_drift_probe",
+    "check_id":"schema_drift",
+    "dataset":"fact_fulfillment_flow",
+    "status":"pass",
+    "detail":"matches baseline drift.v1.0.0",
+    "evidence_id":"dq.schema_drift_fact_fulfillment_flow"
+  },
+  {
+    "check_id":"schema_drift",
     "dataset":"fact_machine_event",
     "status":"pass",
-    "detail":"baseline schema recorded; incident fixture references dq.schema_machine_event_91",
+    "detail":"matches baseline drift.v1.0.0",
     "evidence_id":"dq.schema_machine_event_91"
+  },
+  {
+    "check_id":"schema_drift",
+    "dataset":"fact_packaging_quality",
+    "status":"pass",
+    "detail":"matches baseline drift.v1.0.0",
+    "evidence_id":"dq.schema_drift_fact_packaging_quality"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_fulfillment_flow.late_packages",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_fulfillment_flow.late_packages"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_fulfillment_flow.packages",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_fulfillment_flow.packages"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_fulfillment_flow.pick_pack_seconds",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_fulfillment_flow.pick_pack_seconds"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_fulfillment_flow.queue_time_seconds",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_fulfillment_flow.queue_time_seconds"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_machine_event.cycle_count",
+    "status":"pass",
+    "detail":"skipped: 28 current \/ 28 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_machine_event.cycle_count"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_machine_event.downtime_seconds",
+    "status":"pass",
+    "detail":"skipped: 28 current \/ 28 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_machine_event.downtime_seconds"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_machine_event.good_units",
+    "status":"pass",
+    "detail":"skipped: 28 current \/ 28 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_machine_event.good_units"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_packaging_quality.damage_score",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_packaging_quality.damage_score"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_packaging_quality.defect_units",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_packaging_quality.defect_units"
+  },
+  {
+    "check_id":"distribution_drift",
+    "dataset":"fact_packaging_quality.inspected_units",
+    "status":"pass",
+    "detail":"skipped: 21 current \/ 21 baseline rows, PSI needs 100",
+    "evidence_id":"dq.psi_fact_packaging_quality.inspected_units"
   }
 ]

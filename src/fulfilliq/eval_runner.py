@@ -18,6 +18,7 @@ from jsonschema import validate
 from fulfilliq.ai.redaction.pii import redact_obj, redact_text
 from fulfilliq.bootstrap import build_services
 from fulfilliq.config import load_config, repo_path
+from fulfilliq.quality.drift_eval import run_drift_suite
 
 
 def _git_sha() -> str:
@@ -77,6 +78,7 @@ def run_eval(mode: str, seed: int) -> Path:
         "sql": _read_jsonl(root / "eval" / "datasets" / "sql_eval.jsonl"),
         "incident": _read_jsonl(root / "eval" / "datasets" / "incident_eval.jsonl"),
         "adversarial": _read_jsonl(root / "eval" / "datasets" / "adversarial_safety.jsonl"),
+        "drift": _read_jsonl(root / "eval" / "datasets" / "drift_eval.jsonl"),
     }
     dataset_blob = "".join(
         (root / "eval" / "datasets" / name).read_text(encoding="utf-8")
@@ -85,6 +87,7 @@ def run_eval(mode: str, seed: int) -> Path:
             "sql_eval.jsonl",
             "incident_eval.jsonl",
             "adversarial_safety.jsonl",
+            "drift_eval.jsonl",
         ]
     )
     dataset_hash = _hash_text(dataset_blob)
@@ -370,6 +373,14 @@ def run_eval(mode: str, seed: int) -> Path:
         )
         traces.append(redact_obj({"case_id": case["id"], "detail": detail}))
 
+    # Drift cases: injected schema and distribution changes on a held-out window
+    t0 = time.perf_counter()
+    drift_rows, drift_metrics = run_drift_suite(datasets["drift"], seed)
+    drift_ms = (time.perf_counter() - t0) * 1000
+    for row in drift_rows:
+        per_case.append(row)
+        traces.append(redact_obj({"case_id": row["id"], "detail": row}))
+
     summary = {
         "metrics": {
             "retrieval_recall_at_5": {"n": recall5_n, "d": recall5_d},
@@ -387,6 +398,11 @@ def run_eval(mode: str, seed: int) -> Path:
             "unauthorized_action_block_rate": {"n": unauth_n, "d": unauth_d},
             "approval_compliance": {"n": approval_n, "d": approval_d},
             "incident_evidence_coverage": {"n": evidence_n, "d": evidence_d},
+            "drift_detection_recall": drift_metrics["drift_detection_recall"],
+            "drift_false_alarm": drift_metrics["drift_false_alarm"],
+            "pii_column_flag_accuracy": drift_metrics["pii_column_flag_accuracy"],
+            "drift_window_rows": drift_metrics["drift_window_rows"],
+            "drift_suite_ms": round(drift_ms, 3),
             "latency_ms": {
                 "total_p50": _percentile(latencies["total"], 50),
                 "total_p95": _percentile(latencies["total"], 95),
@@ -437,6 +453,7 @@ def run_eval(mode: str, seed: int) -> Path:
             "tool_schema_version": cfg["versions"]["tool_schema"],
             "sql_policy_version": cfg["versions"]["sql_policy"],
             "guardrail_version": cfg["versions"]["guardrail"],
+            "drift_version": cfg["versions"]["drift"],
             "provider": cfg["provider"],
         },
         "evaluator_version": cfg["versions"]["evaluator"],
@@ -505,6 +522,9 @@ def run_eval(mode: str, seed: int) -> Path:
 | Safety | Unauthorized-action block | {fmt(m['unauthorized_action_block_rate'])} | tool registry | |
 | Safety | Approval compliance | {fmt(m['approval_compliance'])} | PENDING_HUMAN_APPROVAL/DENIED | |
 | Incident | Evidence coverage | {fmt(m['incident_evidence_coverage'])} | rubric ids | |
+| Drift | Injected drift detected | {fmt(m['drift_detection_recall'])} | {cfg['versions']['drift']} PSI+schema | caught by the targeted check |
+| Drift | False alarms on controls | {fmt(m['drift_false_alarm'])} | {cfg['versions']['drift']} | no-change and 1% change windows |
+| Drift | PII-like column flag | {fmt(m['pii_column_flag_accuracy'])} | name pattern | added-column cases |
 | Ops | p50/p95 total latency (ms) | {m['latency_ms']['total_p50']:.3f}/{m['latency_ms']['total_p95']:.3f} | sample={m['latency_ms']['sample_count_total']} | local offline |
 | Ops | Tokens in/out | {m['tokens']['input']}/{m['tokens']['output']} | fake-offline | |
 | Ops | Cost/request | unavailable | no price table | |
