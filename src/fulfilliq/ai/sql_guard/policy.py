@@ -70,6 +70,9 @@ class SqlPolicy:
 
     def __init__(self, config: dict[str, Any]) -> None:
         sql_cfg = config.get("sql", {})
+        # A profile with a different allowlist carries its own version, so confirmations
+        # issued under one policy never validate under another.
+        self.version = (config.get("versions") or {}).get("sql_policy", type(self).version)
         self.allowlisted = set(sql_cfg.get("allowlisted_views", []))
         self.restricted_columns = {c.lower() for c in sql_cfg.get("restricted_columns", [])}
         self.default_limit = int(sql_cfg.get("default_limit", 100))
@@ -332,6 +335,10 @@ class SqlPolicy:
         )
 
     def validate_confirmation(self, plan: SqlPlan, confirmation: Confirmation) -> bool:
+        # A plan confirmed under another policy version (older rules, or another profile's
+        # allowlist) must be proposed and confirmed again under this one.
+        if plan.policy_version != self.version:
+            return False
         if confirmation.fingerprint != plan.fingerprint:
             return False
         if confirmation.policy_version != plan.policy_version:
