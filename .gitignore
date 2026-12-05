@@ -18,3 +18,4 @@ data/marts/
 .DS_Store
 .env
 .aws/
+evidence/audit.jsonl
