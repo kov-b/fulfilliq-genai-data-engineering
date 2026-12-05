@@ -1,8 +1,8 @@
-# FulfillIQ V3
+# FulfillIQ
 
 Governed GenAI for **synthetic** fulfillment and warehouse-automation data engineering.
 
-This repository is a local-first portfolio baseline: deterministic synthetic data, DuckDB analytics, citation-first RAG, proposal-first NL-to-SQL, and a read-only incident investigator. It does **not** use Amazon/customer data and makes no production-impact claims.
+FulfillIQ is a local-first baseline: deterministic synthetic data, DuckDB analytics, citation-first RAG, proposal-first NL-to-SQL, and a read-only incident investigator. It does **not** use Amazon/customer data and makes no production-impact claims.
 
 ## Quick start (no AWS / Docker / paid models)
 
@@ -37,21 +37,15 @@ Feature status: [`docs/FEATURE_STATUS.md`](docs/FEATURE_STATUS.md)
 - No write-capable model tools (no DDL/DML/IAM/shell/ticket publish)
 - Rejected SQL proves `engine_submission=false`
 - Prompt/model/config versions recorded in traces and manifests
-- Resume bullets only where an evidence bundle supports them (`METRICS_AND_RESUME_EVIDENCE_POLICY.md`)
+- Reported metrics only from immutable evaluation reports under `eval/reports/`
 
 ## Architecture
 
 See [`docs/architecture.md`](docs/architecture.md), [`docs/threat-model.md`](docs/threat-model.md), and [`architecture/ARCHITECTURE_DIAGRAMS.md`](architecture/ARCHITECTURE_DIAGRAMS.md).
 
-## Specification package retained
+## Contributing
 
-- `FULFILLIQ_V3_MASTER_SPEC.md`
-- `AGENTS.md`
-- `METRICS_AND_RESUME_EVIDENCE_POLICY.md`
-- `GROK_BUILD_MULTI_AGENT_PROMPT.md`
-- `docs/EXECUTION_GUIDE.md`
-- `docs/BENCHMARK_AND_EVALUATION_HARNESS.md`
-- starter eval fixtures under `eval/datasets/`
+Safety rules, engineering standards, and the pull-request checklist are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Optional AWS
 

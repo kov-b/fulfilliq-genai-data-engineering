@@ -1,6 +1,6 @@
-# FulfillIQ V3 architecture
+# FulfillIQ architecture
 
-See also `architecture/ARCHITECTURE_DIAGRAMS.md` and `FULFILLIQ_V3_MASTER_SPEC.md`.
+See also `architecture/ARCHITECTURE_DIAGRAMS.md`, `docs/data-model.md`, and `docs/threat-model.md`.
 
 ## Local baseline
 
@@ -24,4 +24,4 @@ pgvector is a read-only SELECT builder, not an executed engine. Bedrock Knowledg
 
 ## Safety boundary
 
-No write-capable model tools. No autonomous remediation. Resume metrics only from immutable evidence bundles.
+No write-capable model tools. No autonomous remediation. Reported metrics come only from immutable evaluation reports.

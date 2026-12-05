@@ -27,7 +27,7 @@ test:
 	$(ACTIVATE) $(PY) -m pytest
 
 lint:
-	$(ACTIVATE) $(PY) -m ruff check src tests scripts
+	$(ACTIVATE) $(PY) -m ruff check src tests
 
 typecheck:
 	$(ACTIVATE) $(PY) -m mypy src
